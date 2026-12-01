@@ -1,0 +1,219 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    margin: 0;
+    background: #f4f6f3;
+    color: #26332b;
+}
+
+/* Меню навігації */
+
+.menu {
+    background: #244735;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+}
+
+.menu a {
+    color: white;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.menu a:hover,
+.menu a.active {
+    color: #b9dc8c;
+}
+
+/* Основна частина */
+
+main {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 20px;
+    min-height: 75vh;
+}
+
+h1, h2 {
+    color: #244735;
+}
+
+section {
+    background: white;
+    padding: 30px;
+    margin-bottom: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px #0000000d;
+}
+
+/* Головна сторінка */
+
+.hero {
+    background: linear-gradient(135deg, #244735, #56845b);
+    color: white;
+    padding: 70px 30px;
+    text-align: center;
+}
+
+.hero h1 {
+    color: white;
+    font-size: 38px;
+}
+
+.hero p {
+    font-size: 19px;
+}
+
+.btn {
+    display: inline-block;
+    background: #b9dc8c;
+    color: #244735;
+    padding: 14px 25px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+    margin-top: 15px;
+}
+
+.btn:hover {
+    background: #d3edb5;
+}
+
+/* Таблиця */
+
+.table-container {
+    overflow-x: auto;
+    margin-bottom: 30px;
+    border-radius: 10px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
+
+th, td {
+    padding: 14px;
+    border: 1px solid #dce5dc;
+    text-align: left;
+}
+
+th {
+    background: #244735;
+    color: white;
+}
+
+tr:nth-child(even) {
+    background: #edf3eb;
+}
+
+tr:hover {
+    background: #e0ebda;
+}
+
+/* Форма додавання */
+
+form {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 15px;
+    max-width: 700px;
+    align-items: center;
+}
+
+label {
+    font-weight: 600;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #bac8b8;
+    border-radius: 6px;
+    font-size: 15px;
+    background: white;
+}
+
+input:focus, select:focus {
+    outline: 2px solid #56845b;
+}
+
+input:invalid:not(:placeholder-shown) {
+    border-color: #c94c4c;
+}
+
+form button {
+    grid-column: 2;
+    justify-self: start;
+    background: #244735;
+    color: white;
+    border: none;
+    padding: 13px 30px;
+    border-radius: 7px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+form button:hover {
+    background: #56845b;
+}
+
+li {
+    margin-bottom: 12px;
+}
+
+/* Нижня частина сайту */
+
+footer {
+    background: #244735;
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
+
+/* Адаптивність для мобільних пристроїв */
+
+@media (max-width: 576px) {
+    .menu {
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+    }
+
+    main {
+        margin: 10px auto;
+        padding: 12px;
+    }
+
+    section {
+        padding: 20px;
+    }
+
+    .hero {
+        padding: 35px 15px;
+    }
+
+    .hero h1 {
+        font-size: 26px;
+    }
+
+    form {
+        grid-template-columns: 1fr;
+    }
+
+    form button {
+        grid-column: 1;
+        width: 100%;
+    }
+
+    th, td {
+        padding: 10px;
+    }
+}

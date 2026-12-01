@@ -1,0 +1,143 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Каталог спорядження</title>
+    <link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header>
+    <nav class="menu">
+        <a href="index.html">Головна</a>
+        <a href="equipment.html" class="active">Спорядження</a>
+        <a href="types.html">Типи спорядження</a>
+        <a href="about.html">Про нас</a>
+    </nav>
+</header>
+
+<main>
+    <h1>Каталог спорядження</h1>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Інвентарний номер</th>
+                    <th>Тип</th>
+                    <th>Назва</th>
+                    <th>Ціна за добу, грн</th>
+                    <th>Стан</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>EQ-001</td>
+                    <td>Туристичне</td>
+                    <td>Намет</td>
+                    <td>350</td>
+                    <td>Відмінний</td>
+                </tr>
+                <tr>
+                    <td>EQ-002</td>
+                    <td>Туристичне</td>
+                    <td>Спальний мішок</td>
+                    <td>150</td>
+                    <td>Добрий</td>
+                </tr>
+                <tr>
+                    <td>EQ-003</td>
+                    <td>Спортивне</td>
+                    <td>Велосипед</td>
+                    <td>400</td>
+                    <td>Відмінний</td>
+                </tr>
+                <tr>
+                    <td>EQ-004</td>
+                    <td>Зимове</td>
+                    <td>Лижі</td>
+                    <td>450</td>
+                    <td>Добрий</td>
+                </tr>
+                <tr>
+                    <td>EQ-005</td>
+                    <td>Водне</td>
+                    <td>SUP-дошка</td>
+                    <td>500</td>
+                    <td>Відмінний</td>
+                </tr>
+                <tr>
+                    <td>EQ-006</td>
+                    <td>Туристичне</td>
+                    <td>Рюкзак</td>
+                    <td>120</td>
+                    <td>Добрий</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <section>
+        <h2>Додати спорядження</h2>
+
+        <form method="post" action="https://httpbin.org/post">
+
+            <label for="inventory">Інвентарний номер *</label>
+            <input id="inventory"
+                   name="InventoryNumber"
+                   type="text"
+                   required
+                   pattern="EQ-[0-9]{3}"
+                   maxlength="6"
+                   placeholder="EQ-007"
+                   title="Формат: EQ- та три цифри">
+
+            <label for="type">Тип спорядження *</label>
+            <select id="type" name="EquipmentTypeId" required>
+                <option value="">Оберіть тип</option>
+                <option value="1">Туристичне</option>
+                <option value="2">Спортивне</option>
+                <option value="3">Зимове</option>
+                <option value="4">Водне</option>
+            </select>
+
+            <label for="name">Назва *</label>
+            <input id="name"
+                   name="Name"
+                   type="text"
+                   required
+                   minlength="2"
+                   maxlength="100">
+
+            <label for="price">Ціна за добу, грн *</label>
+            <input id="price"
+                   name="DailyPrice"
+                   type="number"
+                   min="1"
+                   max="10000"
+                   step="0.01"
+                   required>
+
+            <label for="condition">Стан *</label>
+            <select id="condition" name="Condition" required>
+                <option value="">Оберіть стан</option>
+                <option value="Новий">Новий</option>
+                <option value="Відмінний">Відмінний</option>
+                <option value="Добрий">Добрий</option>
+                <option value="Задовільний">Задовільний</option>
+            </select>
+
+            <button type="submit">Зберегти</button>
+
+        </form>
+    </section>
+</main>
+
+<footer>
+    &copy; 2026 Пункт прокату спорядження
+</footer>
+
+</body>
+</html>
