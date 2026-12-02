@@ -1,0 +1,14 @@
+﻿
+@page "{type?}"
+@model RentalPoint.Pages.EquipmentTypes.Info.IndexModel
+
+<h1>Інформація про тип спорядження</h1>
+
+@if (string.IsNullOrEmpty(Model.Type))
+{
+    <p>Вкажіть тип спорядження в адресному рядку.</p>
+}
+else
+{
+    <p>Інформація про: @Model.Type</p>
+}
