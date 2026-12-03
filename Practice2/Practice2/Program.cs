@@ -5,6 +5,7 @@ var builder = WebApplication.CreateBuilder(args); // Створює будівн
 builder.Services.AddRazorPages(); // Підключає підтримку Razor Pages.
 
 var app = builder.Build(); // Створює вебзастосунок.
+app.UseStaticFiles();
 app.Use(async (context, next) =>
 {
     var sw = System.Diagnostics.Stopwatch.StartNew();

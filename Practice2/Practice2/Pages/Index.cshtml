@@ -1,10 +1,23 @@
-﻿@page
+﻿ @page
 @model IndexModel
+
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Головна";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="hero">
+    <h1>RentalPoint</h1>
+    <p>Прокат туристичного та спортивного спорядження</p>
+    <p>Усе необхідне для комфортних подорожей та активного відпочинку.</p>
+    <a asp-page="/Equipment/Index" class="btn">Переглянути спорядження</a>
+</section>
+
+<section>
+    <h2>Чому обирають нас?</h2>
+    <ul>
+        <li>Якісне туристичне спорядження</li>
+        <li>Доступні ціни на прокат</li>
+        <li>Зручне розташування у місті Конотоп</li>
+        <li>Допомога з вибором спорядження</li>
+    </ul>
+</section>
