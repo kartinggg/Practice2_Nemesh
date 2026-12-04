@@ -1,0 +1,39 @@
+﻿@page
+@model RentalPoint.Pages.Equipment.CreateModel
+
+@{
+    ViewData["Title"] = "Додати спорядження";
+}
+
+<h1>Додати спорядження</h1>
+
+<form method="post">
+    <div class="mb-3">
+        <label asp-for="Equipment.InventoryNumber" class="form-label">Інвентарний номер</label>
+        <input asp-for="Equipment.InventoryNumber" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Equipment.TypeName" class="form-label">Тип</label>
+        <input asp-for="Equipment.TypeName" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Equipment.Name" class="form-label">Назва</label>
+        <input asp-for="Equipment.Name" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Equipment.DailyPrice" class="form-label">Ціна за день</label>
+        <input asp-for="Equipment.DailyPrice" class="form-control" />
+        <span asp-validation-for="Equipment.DailyPrice" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Equipment.Condition" class="form-label">Стан</label>
+        <input asp-for="Equipment.Condition" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Зберегти</button>
+    <a asp-page="Index" class="btn btn-secondary">Скасувати</a>
+</form>

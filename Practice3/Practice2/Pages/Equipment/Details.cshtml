@@ -1,0 +1,23 @@
+﻿@page "{id:int}"
+@model RentalPoint.Pages.Equipment.DetailsModel
+
+@{
+    ViewData["Title"] = "Деталі спорядження";
+}
+
+<h1>Деталі спорядження</h1>
+
+<div class="card p-3">
+    <p><strong>ID:</strong> @Model.Equipment!.Id</p>
+    <p><strong>Інвентарний номер:</strong> @Model.Equipment.InventoryNumber</p>
+    <p><strong>Тип:</strong> @Model.Equipment.TypeName</p>
+    <p><strong>Назва:</strong> @Model.Equipment.Name</p>
+    <p><strong>Ціна за день:</strong> @Model.Equipment.DailyPrice грн</p>
+    <p><strong>Стан:</strong> @Model.Equipment.Condition</p>
+</div>
+<form method="post" asp-page-handler="Repair" asp-route-id="@Model.Equipment!.Id" class="mt-3">
+    <button type="submit" class="btn btn-warning">
+        На ремонт
+    </button>
+</form>
+<a asp-page="Index" class="btn btn-secondary mt-3">Назад до списку</a>
