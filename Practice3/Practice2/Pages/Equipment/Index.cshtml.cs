@@ -1,6 +1,8 @@
 
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
+using RentalPoint.Data;
 using RentalPoint.Models;
 using System.Text;
 using EquipmentModel = RentalPoint.Models.Equipment;
@@ -9,6 +11,13 @@ namespace RentalPoint.Pages.Equipment
 {
     public class IndexModel : PageModel
     {
+        private readonly AppDbContext _context;
+
+        public IndexModel(AppDbContext context)
+        {
+            _context = context;
+        }
+
         [BindProperty(SupportsGet = true)]
         public string? Search { get; set; }
 
@@ -20,29 +29,49 @@ namespace RentalPoint.Pages.Equipment
         public int RepairCount =>
             Equipments.Count(e => e.Condition == "Ремонт");
 
-        public void OnGet()
+        public async Task OnGetAsync()
         {
-            Equipments = EquipmentStore.GetAll();
+            var query = _context.Equipments
+                .Include(e => e.EquipmentType)
+                .AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(Search))
             {
-                Equipments = Equipments
-                    .Where(e => e.Name.Contains(Search, StringComparison.OrdinalIgnoreCase)
-                             || e.TypeName.Contains(Search, StringComparison.OrdinalIgnoreCase)
-                             || e.InventoryNumber.Contains(Search, StringComparison.OrdinalIgnoreCase))
-                    .ToList();
+                query = query.Where(e =>
+                    e.Name.Contains(Search) ||
+                    e.InventoryNumber.Contains(Search) ||
+                    e.EquipmentType!.Name.Contains(Search));
+            }
+
+            Equipments = await query
+                .OrderBy(e => e.Id)
+                .ToListAsync();
+
+            foreach (var item in Equipments)
+            {
+                item.TypeName = item.EquipmentType?.Name ?? "";
             }
         }
 
-        public IActionResult OnPostDelete(int id)
+        public async Task<IActionResult> OnPostDeleteAsync(int id)
         {
-            EquipmentStore.Remove(id);
+            var equipment = await _context.Equipments.FindAsync(id);
+
+            if (equipment == null)
+                return NotFound();
+
+            _context.Equipments.Remove(equipment);
+            await _context.SaveChangesAsync();
+
             TempData["SuccessMessage"] = "Спорядження успішно видалено!";
             return RedirectToPage();
         }
-        public IActionResult OnGetExport()
+
+        public async Task<IActionResult> OnGetExportAsync()
         {
-            var equipments = EquipmentStore.GetAll();
+            var equipments = await _context.Equipments
+                .Include(e => e.EquipmentType)
+                .ToListAsync();
 
             var csv = new StringBuilder();
             csv.AppendLine("ID;Інвентарний номер;Тип;Назва;Ціна за день;Стан");
@@ -50,7 +79,7 @@ namespace RentalPoint.Pages.Equipment
             foreach (var item in equipments)
             {
                 csv.AppendLine(
-                    $"{item.Id};{item.InventoryNumber};{item.TypeName};{item.Name};{item.DailyPrice};{item.Condition}"
+                    $"{item.Id};{item.InventoryNumber};{item.EquipmentType?.Name};{item.Name};{item.DailyPrice};{item.Condition}"
                 );
             }
 

@@ -1,11 +1,20 @@
+using Microsoft.EntityFrameworkCore;
+using RentalPoint.Data;
 
-var builder = WebApplication.CreateBuilder(args); // Створює будівник вебзастосунку.
+var builder = WebApplication.CreateBuilder(args);
 
-// Додає необхідні сервіси до контейнера.
-builder.Services.AddRazorPages(); // Підключає підтримку Razor Pages.
+// Підключення бази даних
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection")));
 
-var app = builder.Build(); // Створює вебзастосунок.
+// Підключення Razor Pages
+builder.Services.AddRazorPages();
+
+var app = builder.Build();
+
 app.UseStaticFiles();
+
 app.Use(async (context, next) =>
 {
     var sw = System.Diagnostics.Stopwatch.StartNew();
@@ -22,22 +31,21 @@ app.Use(async (context, next) =>
         sw.ElapsedMilliseconds);
 });
 
-// Налаштовує конвеєр обробки HTTP-запитів.
-if (!app.Environment.IsDevelopment()) // Перевіряє, чи не запущено режим розробки.
+if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Error"); // Перенаправляє на сторінку помилки.
-    app.UseHsts(); // Вмикає захист за допомогою HSTS.
+    app.UseExceptionHandler("/Error");
+    app.UseHsts();
 }
 
-app.UseHttpsRedirection(); // Перенаправляє HTTP-запити на HTTPS.
+app.UseHttpsRedirection();
+app.UseRouting();
+app.UseAuthorization();
 
-app.UseRouting(); // Вмикає маршрутизацію запитів.
+app.MapStaticAssets();
 
-app.UseAuthorization(); // Вмикає перевірку дозволів користувачів.
+app.MapRazorPages()
+   .WithStaticAssets();
 
-app.MapStaticAssets(); // Підключає статичні файли.
-
-app.MapRazorPages() // Реєструє сторінки Razor Pages.
-   .WithStaticAssets(); // Підключає статичні ресурси сторінок.
 app.MapGet("/ping", () => $"pong {DateTime.Now:HH:mm:ss}");
-app.Run(); // Запускає вебзастосунок.
+
+app.Run();

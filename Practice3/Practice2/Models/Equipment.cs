@@ -1,5 +1,6 @@
 ﻿
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace RentalPoint.Models
 {
@@ -12,9 +13,6 @@ namespace RentalPoint.Models
         [RegularExpression(@"^INV-\d{5}$",
             ErrorMessage = "Формат номера: INV-00000.")]
         public string InventoryNumber { get; set; } = "";
-
-        [Display(Name = "Тип спорядження")]
-        public string TypeName { get; set; } = "";
 
         [Display(Name = "Назва спорядження")]
         [Required(ErrorMessage = "Введіть назву спорядження.")]
@@ -30,5 +28,13 @@ namespace RentalPoint.Models
         [Display(Name = "Стан спорядження")]
         [Required(ErrorMessage = "Оберіть стан спорядження.")]
         public string Condition { get; set; } = "";
+
+        [Display(Name = "Тип спорядження")]
+        public int EquipmentTypeId { get; set; }
+
+        public EquipmentType? EquipmentType { get; set; }
+
+        [NotMapped]
+        public string TypeName { get; set; } = "";
     }
 }
