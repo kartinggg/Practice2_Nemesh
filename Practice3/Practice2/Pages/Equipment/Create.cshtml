@@ -8,32 +8,42 @@
 <h1>Додати спорядження</h1>
 
 <form method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
     <div class="mb-3">
-        <label asp-for="Equipment.InventoryNumber" class="form-label">Інвентарний номер</label>
+        <label asp-for="Equipment.InventoryNumber" class="form-label"></label>
         <input asp-for="Equipment.InventoryNumber" class="form-control" />
+        <span asp-validation-for="Equipment.InventoryNumber" class="text-danger"></span>
     </div>
 
     <div class="mb-3">
-        <label asp-for="Equipment.TypeName" class="form-label">Тип</label>
+        <label asp-for="Equipment.TypeName" class="form-label"></label>
         <input asp-for="Equipment.TypeName" class="form-control" />
     </div>
 
     <div class="mb-3">
-        <label asp-for="Equipment.Name" class="form-label">Назва</label>
+        <label asp-for="Equipment.Name" class="form-label"></label>
         <input asp-for="Equipment.Name" class="form-control" />
+        <span asp-validation-for="Equipment.Name" class="text-danger"></span>
     </div>
 
     <div class="mb-3">
-        <label asp-for="Equipment.DailyPrice" class="form-label">Ціна за день</label>
+        <label asp-for="Equipment.DailyPrice" class="form-label"></label>
         <input asp-for="Equipment.DailyPrice" class="form-control" />
         <span asp-validation-for="Equipment.DailyPrice" class="text-danger"></span>
     </div>
 
     <div class="mb-3">
-        <label asp-for="Equipment.Condition" class="form-label">Стан</label>
+        <label asp-for="Equipment.Condition" class="form-label"></label>
         <input asp-for="Equipment.Condition" class="form-control" />
+        <span asp-validation-for="Equipment.Condition" class="text-danger"></span>
+        <span asp-validation-for="Equipment.Condition" class="text-danger"></span>
     </div>
 
     <button type="submit" class="btn btn-primary">Зберегти</button>
     <a asp-page="Index" class="btn btn-secondary">Скасувати</a>
 </form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

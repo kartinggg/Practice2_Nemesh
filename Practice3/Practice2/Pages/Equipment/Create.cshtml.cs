@@ -1,6 +1,7 @@
 
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using System.Linq;
 using EquipmentModel = RentalPoint.Models.Equipment;
 
 namespace RentalPoint.Pages.Equipment
@@ -16,11 +17,12 @@ namespace RentalPoint.Pages.Equipment
 
         public IActionResult OnPost()
         {
-            if (Equipment.DailyPrice <= 0)
+            if (RentalPoint.Models.EquipmentStore.GetAll()
+                .Any(e => e.InventoryNumber == Equipment.InventoryNumber))
             {
                 ModelState.AddModelError(
-                    "Equipment.DailyPrice",
-                    "Ціна за день повинна бути більшою за 0."
+                    "Equipment.InventoryNumber",
+                    "Спорядження з таким інвентарним номером уже існує."
                 );
             }
 
