@@ -1,32 +1,32 @@
 
-
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
-using RentalPoint.Data;
-using RentalPoint.Models;
+using RentalPoint.Services;
+using EquipmentModel = RentalPoint.Models.Equipment;
+
 namespace RentalPoint.Pages.Equipment
 {
     public class EditModel : PageModel
     {
-        private readonly AppDbContext _context;
+        private readonly IEquipmentService _equipmentService;
 
-        public EditModel(AppDbContext context)
+        public EditModel(IEquipmentService equipmentService)
         {
-            _context = context;
+            _equipmentService = equipmentService;
         }
 
         [BindProperty]
-        public RentalPoint.Models.Equipment Equipment { get; set; } = new();
+        public EquipmentModel Equipment { get; set; } = new();
+
         public SelectList EquipmentTypeOptions { get; set; } = default!;
 
         private async Task LoadEquipmentTypesAsync()
         {
+            var types = await _equipmentService.GetEquipmentTypesAsync();
+
             EquipmentTypeOptions = new SelectList(
-                await _context.EquipmentTypes
-                    .OrderBy(t => t.Name)
-                    .ToListAsync(),
+                types,
                 "Id",
                 "Name",
                 Equipment.EquipmentTypeId);
@@ -37,8 +37,7 @@ namespace RentalPoint.Pages.Equipment
             if (id == null)
                 return NotFound();
 
-            var equipment = await _context.Equipments
-                .FirstOrDefaultAsync(e => e.Id == id);
+            var equipment = await _equipmentService.GetByIdAsync(id.Value);
 
             if (equipment == null)
                 return NotFound();
@@ -58,19 +57,17 @@ namespace RentalPoint.Pages.Equipment
                 return Page();
             }
 
-            var equipmentToUpdate = await _context.Equipments
-                .FirstOrDefaultAsync(e => e.Id == Equipment.Id);
+            bool updated = await _equipmentService.UpdateAsync(Equipment);
 
-            if (equipmentToUpdate == null)
-                return NotFound();
+            if (!updated)
+            {
+                ModelState.AddModelError(
+                    "Equipment.InventoryNumber",
+                    "Спорядження не знайдено або такий інвентарний номер уже існує.");
 
-            equipmentToUpdate.InventoryNumber = Equipment.InventoryNumber;
-            equipmentToUpdate.Name = Equipment.Name;
-            equipmentToUpdate.DailyPrice = Equipment.DailyPrice;
-            equipmentToUpdate.Condition = Equipment.Condition;
-            equipmentToUpdate.EquipmentTypeId = Equipment.EquipmentTypeId;
-
-            await _context.SaveChangesAsync();
+                await LoadEquipmentTypesAsync();
+                return Page();
+            }
 
             TempData["SuccessMessage"] = "Спорядження успішно відредаговано!";
 

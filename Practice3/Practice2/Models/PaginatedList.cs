@@ -5,9 +5,11 @@ using Microsoft.EntityFrameworkCore;
 namespace RentalPoint.Models
 {
     public class PaginatedList<T> : List<T>
+
     {
         public int PageIndex { get; private set; }
         public int TotalPages { get; private set; }
+        public int TotalCount { get; private set; }
 
         public bool HasPreviousPage => PageIndex > 1;
         public bool HasNextPage => PageIndex < TotalPages;
@@ -19,6 +21,7 @@ namespace RentalPoint.Models
             int pageSize)
         {
             PageIndex = pageIndex;
+            TotalCount = count;
             TotalPages = (int)Math.Ceiling(count / (double)pageSize);
 
             AddRange(items);

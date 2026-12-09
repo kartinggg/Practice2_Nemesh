@@ -1,5 +1,8 @@
+
 using Microsoft.EntityFrameworkCore;
 using RentalPoint.Data;
+using RentalPoint.Services;
+using RentalPoint.Configuration;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -7,6 +10,16 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// Реєстрація сервісу
+builder.Services.AddScoped<IEquipmentService, EquipmentService>();
+
+// Підключення налаштувань
+builder.Services.Configure<PagingOptions>(
+    builder.Configuration.GetSection("Paging"));
+
+builder.Services.Configure<RentalOptions>(
+    builder.Configuration.GetSection("Rental"));
 
 // Підключення Razor Pages
 builder.Services.AddRazorPages();
@@ -30,6 +43,9 @@ app.Use(async (context, next) =>
         context.Response.StatusCode,
         sw.ElapsedMilliseconds);
 });
+
+// Обробка HTTP-помилок
+app.UseStatusCodePagesWithReExecute("/StatusCode", "?code={0}");
 
 if (!app.Environment.IsDevelopment())
 {

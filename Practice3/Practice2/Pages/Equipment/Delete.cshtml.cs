@@ -1,50 +1,43 @@
 
-
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
-using RentalPoint.Data;
-using RentalPoint.Models;
+using RentalPoint.Services;
+using EquipmentModel = RentalPoint.Models.Equipment;
 
 namespace RentalPoint.Pages.Equipment
 {
     public class DeleteModel : PageModel
     {
-        private readonly AppDbContext _context;
+        private readonly IEquipmentService _equipmentService;
 
-        public DeleteModel(AppDbContext context)
+        public DeleteModel(IEquipmentService equipmentService)
         {
-            _context = context;
+            _equipmentService = equipmentService;
         }
 
-        public RentalPoint.Models.Equipment Equipment { get; set; } = new();
+        public EquipmentModel Equipment { get; set; } = new();
 
         public async Task<IActionResult> OnGetAsync(int? id)
         {
             if (id == null)
                 return NotFound();
 
-            var equipment = await _context.Equipments
-                .Include(e => e.EquipmentType)
-                .FirstOrDefaultAsync(e => e.Id == id);
+            var equipment = await _equipmentService.GetByIdAsync(id.Value);
 
             if (equipment == null)
                 return NotFound();
 
             Equipment = equipment;
+
             return Page();
         }
 
         public async Task<IActionResult> OnPostAsync(int id)
         {
-            var equipment = await _context.Equipments
-                .FirstOrDefaultAsync(e => e.Id == id);
+            bool deleted = await _equipmentService.DeleteAsync(id);
 
-            if (equipment == null)
+            if (!deleted)
                 return NotFound();
-
-            _context.Equipments.Remove(equipment);
-            await _context.SaveChangesAsync();
 
             TempData["SuccessMessage"] = "Спорядження успішно видалено!";
 

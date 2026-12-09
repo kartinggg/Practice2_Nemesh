@@ -1,0 +1,27 @@
+﻿
+@page
+@{
+    var code = Request.Query["code"].ToString();
+    ViewData["Title"] = "Помилка " + code;
+}
+
+<div class="container text-center mt-5">
+    <h1 class="display-4 text-danger">
+        Помилка @code
+    </h1>
+
+    @if (code == "404")
+    {
+        <h2>Сторінку не знайдено</h2>
+        <p>На жаль, запитувану сторінку не знайдено.</p>
+    }
+    else
+    {
+        <h2>Сталася помилка</h2>
+        <p>Під час обробки запиту виникла проблема.</p>
+    }
+
+    <a asp-page="/Index" class="btn btn-primary mt-3">
+        На головну
+    </a>
+</div>

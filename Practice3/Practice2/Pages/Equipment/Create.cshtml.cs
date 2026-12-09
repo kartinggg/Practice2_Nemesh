@@ -2,20 +2,18 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
-using RentalPoint.Data;
-using RentalPoint.Models;
+using RentalPoint.Services;
 using EquipmentModel = RentalPoint.Models.Equipment;
 
 namespace RentalPoint.Pages.Equipment
 {
     public class CreateModel : PageModel
     {
-        private readonly AppDbContext _context;
+        private readonly IEquipmentService _equipmentService;
 
-        public CreateModel(AppDbContext context)
+        public CreateModel(IEquipmentService equipmentService)
         {
-            _context = context;
+            _equipmentService = equipmentService;
         }
 
         [BindProperty]
@@ -25,10 +23,10 @@ namespace RentalPoint.Pages.Equipment
 
         private async Task LoadEquipmentTypesAsync()
         {
+            var types = await _equipmentService.GetEquipmentTypesAsync();
+
             EquipmentTypeOptions = new SelectList(
-                await _context.EquipmentTypes
-                    .OrderBy(t => t.Name)
-                    .ToListAsync(),
+                types,
                 "Id",
                 "Name",
                 Equipment.EquipmentTypeId);
@@ -41,25 +39,23 @@ namespace RentalPoint.Pages.Equipment
 
         public async Task<IActionResult> OnPostAsync()
         {
-            bool duplicate = await _context.Equipments
-                .AnyAsync(e =>
-                    e.InventoryNumber == Equipment.InventoryNumber);
-
-            if (duplicate)
-            {
-                ModelState.AddModelError(
-                    "Equipment.InventoryNumber",
-                    "Спорядження з таким інвентарним номером уже існує.");
-            }
-
             if (!ModelState.IsValid)
             {
                 await LoadEquipmentTypesAsync();
                 return Page();
             }
 
-            _context.Equipments.Add(Equipment);
-            await _context.SaveChangesAsync();
+            bool added = await _equipmentService.AddAsync(Equipment);
+
+            if (!added)
+            {
+                ModelState.AddModelError(
+                    "Equipment.InventoryNumber",
+                    "Спорядження з таким інвентарним номером уже існує.");
+
+                await LoadEquipmentTypesAsync();
+                return Page();
+            }
 
             TempData["SuccessMessage"] = "Спорядження успішно додано!";
 

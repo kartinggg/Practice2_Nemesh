@@ -2,9 +2,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
-using RentalPoint.Data;
 using RentalPoint.Models;
+using RentalPoint.Services;
 using System.Text;
 using EquipmentModel = RentalPoint.Models.Equipment;
 
@@ -12,12 +11,12 @@ namespace RentalPoint.Pages.Equipment
 {
     public class IndexModel : PageModel
     {
-        private readonly AppDbContext _context;
-        private const int PageSize = 5;
+        private readonly IEquipmentService _equipmentService;
+        public int MaxRentalDays => _equipmentService.MaxRentalDays;
 
-        public IndexModel(AppDbContext context)
+        public IndexModel(IEquipmentService equipmentService)
         {
-            _context = context;
+            _equipmentService = equipmentService;
         }
 
         [BindProperty(SupportsGet = true)]
@@ -41,10 +40,12 @@ namespace RentalPoint.Pages.Equipment
         public int FoundCount { get; set; }
 
         public decimal AveragePrice =>
-            Equipments.Any() ? Equipments.Average(e => e.DailyPrice) : 0;
+            Equipments?.Any() == true
+                ? Equipments.Average(e => e.DailyPrice)
+                : 0;
 
         public int RepairCount =>
-            Equipments.Count(e => e.Condition == "Ремонт");
+            Equipments?.Count(e => e.Condition == "Ремонт") ?? 0;
 
         public async Task OnGetAsync(string? sortOrder, int? pageIndex)
         {
@@ -53,52 +54,22 @@ namespace RentalPoint.Pages.Equipment
             NameSort = sortOrder == "name_desc" ? "name" : "name_desc";
             PriceSort = sortOrder == "price_desc" ? "price" : "price_desc";
 
+            var types = await _equipmentService.GetEquipmentTypesAsync();
+
             EquipmentTypeOptions = new SelectList(
-                await _context.EquipmentTypes
-                    .OrderBy(t => t.Name)
-                    .ToListAsync(),
+                types,
                 "Id",
                 "Name",
                 EquipmentTypeId);
 
-            IQueryable<EquipmentModel> query = _context.Equipments
-                .Include(e => e.EquipmentType)
-                .AsNoTracking();
+            Equipments = await _equipmentService.GetPageAsync(
+                Search,
+                ConditionFilter,
+                EquipmentTypeId,
+                sortOrder,
+                pageIndex ?? 1);
 
-            if (!string.IsNullOrWhiteSpace(Search))
-            {
-                query = query.Where(e =>
-                    e.Name.Contains(Search) ||
-                    e.InventoryNumber.Contains(Search));
-            }
-
-            if (!string.IsNullOrWhiteSpace(ConditionFilter))
-            {
-                query = query.Where(e =>
-                    e.Condition == ConditionFilter);
-            }
-
-            if (EquipmentTypeId.HasValue)
-            {
-                query = query.Where(e =>
-                    e.EquipmentTypeId == EquipmentTypeId);
-            }
-
-            query = sortOrder switch
-            {
-                "name" => query.OrderBy(e => e.Name),
-                "name_desc" => query.OrderByDescending(e => e.Name),
-                "price" => query.OrderBy(e => e.DailyPrice),
-                "price_desc" => query.OrderByDescending(e => e.DailyPrice),
-                _ => query.OrderBy(e => e.Name)
-            };
-
-            FoundCount = await query.CountAsync();
-
-            Equipments = await PaginatedList<EquipmentModel>.CreateAsync(
-                query,
-                pageIndex ?? 1,
-                PageSize);
+            FoundCount = Equipments.TotalCount;
 
             foreach (var item in Equipments)
             {
@@ -108,13 +79,10 @@ namespace RentalPoint.Pages.Equipment
 
         public async Task<IActionResult> OnPostDeleteAsync(int id)
         {
-            var equipment = await _context.Equipments.FindAsync(id);
+            bool deleted = await _equipmentService.DeleteAsync(id);
 
-            if (equipment == null)
+            if (!deleted)
                 return NotFound();
-
-            _context.Equipments.Remove(equipment);
-            await _context.SaveChangesAsync();
 
             TempData["SuccessMessage"] = "Спорядження успішно видалено!";
             return RedirectToPage();
@@ -122,9 +90,7 @@ namespace RentalPoint.Pages.Equipment
 
         public async Task<IActionResult> OnGetExportAsync()
         {
-            var equipments = await _context.Equipments
-                .Include(e => e.EquipmentType)
-                .ToListAsync();
+            var equipments = await _equipmentService.GetAllAsync();
 
             var csv = new StringBuilder();
             csv.AppendLine("ID;Інвентарний номер;Тип;Назва;Ціна за день;Стан");
@@ -132,8 +98,7 @@ namespace RentalPoint.Pages.Equipment
             foreach (var item in equipments)
             {
                 csv.AppendLine(
-                    $"{item.Id};{item.InventoryNumber};{item.EquipmentType?.Name};{item.Name};{item.DailyPrice};{item.Condition}"
-                );
+                    $"{item.Id};{item.InventoryNumber};{item.EquipmentType?.Name};{item.Name};{item.DailyPrice};{item.Condition}");
             }
 
             var bytes = Encoding.UTF8.GetPreamble()
@@ -144,4 +109,3 @@ namespace RentalPoint.Pages.Equipment
         }
     }
 }
-
