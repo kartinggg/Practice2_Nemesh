@@ -1,0 +1,49 @@
+﻿@page "{id:int}"
+@model RentalPoint.Pages.Equipment.EditModel
+
+@{
+    ViewData["Title"] = "Редагувати спорядження";
+}
+
+<h1>Редагувати спорядження</h1>
+
+<form method="post">
+    <input type="hidden" asp-for="Equipment.Id" />
+
+    <div class="mb-3">
+        <label asp-for="Equipment.InventoryNumber" class="form-label">Інвентарний номер</label>
+        <input asp-for="Equipment.InventoryNumber" class="form-control" />
+        <span asp-validation-for="Equipment.InventoryNumber" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Equipment.Name" class="form-label">Назва</label>
+        <input asp-for="Equipment.Name" class="form-control" />
+        <span asp-validation-for="Equipment.Name" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Equipment.EquipmentTypeId" class="form-label">Тип спорядження (ID)</label>
+        <input asp-for="Equipment.EquipmentTypeId" class="form-control" />
+        <span asp-validation-for="Equipment.EquipmentTypeId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Equipment.DailyPrice" class="form-label">Ціна за день (грн)</label>
+        <input asp-for="Equipment.DailyPrice" class="form-control" />
+        <span asp-validation-for="Equipment.DailyPrice" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Equipment.Condition" class="form-label">Стан</label>
+        <input asp-for="Equipment.Condition" class="form-control" />
+        <span asp-validation-for="Equipment.Condition" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Зберегти зміни</button>
+    <a asp-page="./Index" class="btn btn-secondary">Скасувати</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -100,6 +100,11 @@ else
                                    class="btn btn-primary btn-sm">
                                     Деталі
                                 </a>
+                                <a asp-page="Edit"
+   asp-route-id="@item.Id"
+   class="btn btn-warning btn-sm">
+    Редагувати
+</a>
                                 <form method="post"
                                       asp-page-handler="Delete"
                                       asp-route-id="@item.Id"

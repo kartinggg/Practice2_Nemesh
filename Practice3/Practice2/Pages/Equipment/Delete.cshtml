@@ -1,0 +1,36 @@
+﻿@page "{id:int}"
+@model RentalPoint.Pages.Equipment.DeleteModel
+
+@{
+    ViewData["Title"] = "Видалити спорядження";
+}
+
+<h1>Видалити спорядження</h1>
+
+<h4 class="text-danger">Ви впевнені, що хочете видалити цей запис?</h4>
+
+<div class="card p-3 mb-3">
+    <dl class="row">
+        <dt class="col-sm-3">Інвентарний номер</dt>
+        <dd class="col-sm-9">@Model.Equipment.InventoryNumber</dd>
+
+        <dt class="col-sm-3">Назва</dt>
+        <dd class="col-sm-9">@Model.Equipment.Name</dd>
+
+        <dt class="col-sm-3">Тип</dt>
+        <dd class="col-sm-9">@Model.Equipment.EquipmentType?.Name</dd>
+
+        <dt class="col-sm-3">Ціна за день</dt>
+        <dd class="col-sm-9">@Model.Equipment.DailyPrice.ToString("N2") грн</dd>
+
+        <dt class="col-sm-3">Стан</dt>
+        <dd class="col-sm-9">@Model.Equipment.Condition</dd>
+    </dl>
+</div>
+
+<form method="post">
+    <input type="hidden" name="id" value="@Model.Equipment.Id" />
+
+    <button type="submit" class="btn btn-danger">Видалити</button>
+    <a asp-page="./Index" class="btn btn-secondary">Скасувати</a>
+</form>
