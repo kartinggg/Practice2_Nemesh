@@ -6,54 +6,81 @@
     string view = Request.Query["view"] == "cards" ? "cards" : "table";
 }
 
-<h1 class="mb-4">Наше спорядження (@Model.Equipments.Count)</h1>
+<h1 class="mb-4">Наше спорядження</h1>
 
 <a asp-page="Create" class="btn btn-success mb-3">
     Додати спорядження
 </a>
-<form method="get" class="mb-3">
-    <div class="input-group">
-        <input type="text"
-               name="Search"
-               value="@Model.Search"
-               class="form-control"
-               placeholder="Введіть назву, тип або інвентарний номер" />
 
-        <button type="submit" class="btn btn-primary">
-            Пошук
-        </button>
+<form method="get" class="card card-body mb-3">
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label">Пошук</label>
+            <input type="text"
+                   name="Search"
+                   value="@Model.Search"
+                   class="form-control"
+                   placeholder="Назва або інвентарний номер" />
+        </div>
 
-        <a asp-page="Index" class="btn btn-secondary">
-            Скинути
-        </a>
-        <a asp-page-handler="Export" class="btn btn-success mb-3">
-            Експорт CSV
-        </a>
+        <div class="col-md-3">
+            <label class="form-label">Стан</label>
+            <select name="ConditionFilter" class="form-select">
+                <option value="">Усі стани</option>
+                <option value="Справний" selected="@(Model.ConditionFilter == "Справний")">Справний</option>
+                <option value="Ремонт" selected="@(Model.ConditionFilter == "Ремонт")">Ремонт</option>
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label">Тип спорядження</label>
+            <select asp-for="EquipmentTypeId"
+                    asp-items="Model.EquipmentTypeOptions"
+                    class="form-select">
+                <option value="">Усі типи</option>
+            </select>
+        </div>
+
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary me-2">Знайти</button>
+            <a asp-page="Index" class="btn btn-secondary">Скинути</a>
+        </div>
     </div>
 </form>
 
-<div class="alert alert-info">
-    <p>Середня ціна оренди: @Model.AveragePrice.ToString("N2") грн</p>
-    <p>Кількість одиниць на ремонті: @Model.RepairCount</p>
-</div>
+<p class="alert alert-info">
+    Знайдено: <strong>@Model.FoundCount</strong>
+    | Середня ціна на поточній сторінці:
+    <strong>@Model.AveragePrice.ToString("N2") грн</strong>
+    | На ремонті на поточній сторінці:
+    <strong>@Model.RepairCount</strong>
+</p>
 
 <div class="mb-3">
     <a href="?view=table" class="btn btn-success">Таблиця</a>
     <a href="?view=cards" class="btn btn-outline-success">Картки</a>
+    <a asp-page-handler="Export" class="btn btn-success">Експорт CSV</a>
 </div>
 
-@if (view == "cards")
+@if (!Model.Equipments.Any())
+{
+    <div class="alert alert-warning">
+        Нічого не знайдено.
+    </div>
+}
+else if (view == "cards")
 {
     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
         @foreach (var item in Model.Equipments)
         {
             <div class="col">
                 <partial name="_EquipmentCard" model="item" />
-                <a asp-page="Details"
-                   asp-route-id="@item.Id"
-                   class="btn btn-primary btn-sm mt-2">
-                    Деталі
-                </a>
+
+                <a asp-page="Details" asp-route-id="@item.Id"
+                   class="btn btn-primary btn-sm">Деталі</a>
+
+                <a asp-page="Edit" asp-route-id="@item.Id"
+                   class="btn btn-warning btn-sm">Редагувати</a>
             </div>
         }
     </div>
@@ -65,64 +92,96 @@ else
             <thead class="table-dark">
                 <tr>
                     <th>№</th>
+                    <th>
+                        <a asp-page="./Index"
+                           asp-route-sortOrder="@Model.NameSort"
+                           asp-route-Search="@Model.Search"
+                           asp-route-ConditionFilter="@Model.ConditionFilter"
+                           asp-route-EquipmentTypeId="@Model.EquipmentTypeId"
+                           class="text-white text-decoration-none">
+                            Назва
+                            @(Model.CurrentSort == "name" ? "▲" :
+                              Model.CurrentSort == "name_desc" ? "▼" : "")
+                        </a>
+                    </th>
                     <th>Інвентарний номер</th>
                     <th>Тип</th>
-                    <th>Назва</th>
-                    <th>Ціна за добу</th>
+                    <th>
+                        <a asp-page="./Index"
+                           asp-route-sortOrder="@Model.PriceSort"
+                           asp-route-Search="@Model.Search"
+                           asp-route-ConditionFilter="@Model.ConditionFilter"
+                           asp-route-EquipmentTypeId="@Model.EquipmentTypeId"
+                           class="text-white text-decoration-none">
+                            Ціна за добу
+                            @(Model.CurrentSort == "price" ? "▲" :
+                              Model.CurrentSort == "price_desc" ? "▼" : "")
+                        </a>
+                    </th>
                     <th>Стан</th>
                     <th>Дії</th>
                 </tr>
             </thead>
-
             <tbody>
-                @if (Model.Equipments.Count == 0)
+                @for (int i = 0; i < Model.Equipments.Count; i++)
                 {
-                    <tr>
-                        <td colspan="7">Записів немає</td>
+                    var item = Model.Equipments[i];
+
+                    <tr class="@(item.Condition == "Ремонт" ? "table-danger" : "")">
+                        <td>@(i + 1)</td>
+                        <td>@item.Name</td>
+                        <td>@item.InventoryNumber</td>
+                        <td>@item.EquipmentType?.Name</td>
+                        <td>@item.DailyPrice.ToString("N2") грн</td>
+                        <td>@item.Condition</td>
+                        <td>
+                            <a asp-page="Details" asp-route-id="@item.Id"
+                               class="btn btn-primary btn-sm">Деталі</a>
+
+                            <a asp-page="Edit" asp-route-id="@item.Id"
+                               class="btn btn-warning btn-sm">Редагувати</a>
+
+                            <a asp-page="Delete" asp-route-id="@item.Id"
+                               class="btn btn-danger btn-sm">Видалити</a>
+                        </td>
                     </tr>
-                }
-                else
-                {
-                    @for (int i = 0; i < Model.Equipments.Count; i++)
-                    {
-                        var item = Model.Equipments[i];
-
-                        <tr class="@(item.Condition == "Ремонт" ? "table-danger" : "")">
-                            <td>@(i + 1)</td>
-                            <td>@item.InventoryNumber</td>
-                            <td>@item.TypeName</td>
-                            <td>@item.Name</td>
-                            <td>@item.DailyPrice.ToString("N2") грн</td>
-                            <td>@item.Condition</td>
-                            <td>
-                                <a asp-page="Details"
-                                   asp-route-id="@item.Id"
-                                   class="btn btn-primary btn-sm">
-                                    Деталі
-                                </a>
-                                <a asp-page="Edit"
-   asp-route-id="@item.Id"
-   class="btn btn-warning btn-sm">
-    Редагувати
-</a>
-                                <form method="post"
-                                      asp-page-handler="Delete"
-                                      asp-route-id="@item.Id"
-                                      class="d-inline"
-                                      onsubmit="return confirm('Ви впевнені, що хочете видалити цей запис?');">
-
-                                    <button type="submit" class="btn btn-danger btn-sm">
-                                        Видалити
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                    }
                 }
             </tbody>
         </table>
     </div>
 }
 
+@if (Model.Equipments.TotalPages > 1)
+{
+    <nav aria-label="Посторінкова навігація">
+        <ul class="pagination">
+            <li class="page-item @(Model.Equipments.HasPreviousPage ? "" : "disabled")">
+                <a class="page-link"
+                   asp-route-pageIndex="@(Model.Equipments.PageIndex - 1)"
+                   asp-route-sortOrder="@Model.CurrentSort"
+                   asp-route-Search="@Model.Search"
+                   asp-route-ConditionFilter="@Model.ConditionFilter"
+                   asp-route-EquipmentTypeId="@Model.EquipmentTypeId">
+                    Попередня
+                </a>
+            </li>
 
+            <li class="page-item disabled">
+                <span class="page-link">
+                    @Model.Equipments.PageIndex з @Model.Equipments.TotalPages
+                </span>
+            </li>
 
+            <li class="page-item @(Model.Equipments.HasNextPage ? "" : "disabled")">
+                <a class="page-link"
+                   asp-route-pageIndex="@(Model.Equipments.PageIndex + 1)"
+                   asp-route-sortOrder="@Model.CurrentSort"
+                   asp-route-Search="@Model.Search"
+                   asp-route-ConditionFilter="@Model.ConditionFilter"
+                   asp-route-EquipmentTypeId="@Model.EquipmentTypeId">
+                    Наступна
+                </a>
+            </li>
+        </ul>
+    </nav>
+}

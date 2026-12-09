@@ -1,37 +1,65 @@
 
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using System.Linq;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using RentalPoint.Data;
+using RentalPoint.Models;
 using EquipmentModel = RentalPoint.Models.Equipment;
 
 namespace RentalPoint.Pages.Equipment
 {
     public class CreateModel : PageModel
     {
+        private readonly AppDbContext _context;
+
+        public CreateModel(AppDbContext context)
+        {
+            _context = context;
+        }
+
         [BindProperty]
         public EquipmentModel Equipment { get; set; } = new();
 
-        public void OnGet()
+        public SelectList EquipmentTypeOptions { get; set; } = default!;
+
+        private async Task LoadEquipmentTypesAsync()
         {
+            EquipmentTypeOptions = new SelectList(
+                await _context.EquipmentTypes
+                    .OrderBy(t => t.Name)
+                    .ToListAsync(),
+                "Id",
+                "Name",
+                Equipment.EquipmentTypeId);
         }
 
-        public IActionResult OnPost()
+        public async Task OnGetAsync()
         {
-            if (RentalPoint.Models.EquipmentStore.GetAll()
-                .Any(e => e.InventoryNumber == Equipment.InventoryNumber))
+            await LoadEquipmentTypesAsync();
+        }
+
+        public async Task<IActionResult> OnPostAsync()
+        {
+            bool duplicate = await _context.Equipments
+                .AnyAsync(e =>
+                    e.InventoryNumber == Equipment.InventoryNumber);
+
+            if (duplicate)
             {
                 ModelState.AddModelError(
                     "Equipment.InventoryNumber",
-                    "Спорядження з таким інвентарним номером уже існує."
-                );
+                    "Спорядження з таким інвентарним номером уже існує.");
             }
 
             if (!ModelState.IsValid)
             {
+                await LoadEquipmentTypesAsync();
                 return Page();
             }
 
-            RentalPoint.Models.EquipmentStore.Add(Equipment);
+            _context.Equipments.Add(Equipment);
+            await _context.SaveChangesAsync();
 
             TempData["SuccessMessage"] = "Спорядження успішно додано!";
 

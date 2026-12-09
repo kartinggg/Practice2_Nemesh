@@ -10,8 +10,12 @@
 <form method="post">
     <input type="hidden" asp-for="Equipment.Id" />
 
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
     <div class="mb-3">
-        <label asp-for="Equipment.InventoryNumber" class="form-label">Інвентарний номер</label>
+        <label asp-for="Equipment.InventoryNumber" class="form-label">
+            Інвентарний номер
+        </label>
         <input asp-for="Equipment.InventoryNumber" class="form-control" />
         <span asp-validation-for="Equipment.InventoryNumber" class="text-danger"></span>
     </div>
@@ -23,20 +27,31 @@
     </div>
 
     <div class="mb-3">
-        <label asp-for="Equipment.EquipmentTypeId" class="form-label">Тип спорядження (ID)</label>
-        <input asp-for="Equipment.EquipmentTypeId" class="form-control" />
+        <label asp-for="Equipment.EquipmentTypeId" class="form-label">
+            Тип спорядження
+        </label>
+        <select asp-for="Equipment.EquipmentTypeId"
+                asp-items="Model.EquipmentTypeOptions"
+                class="form-select">
+            <option value="">Оберіть тип спорядження</option>
+        </select>
         <span asp-validation-for="Equipment.EquipmentTypeId" class="text-danger"></span>
     </div>
 
     <div class="mb-3">
-        <label asp-for="Equipment.DailyPrice" class="form-label">Ціна за день (грн)</label>
+        <label asp-for="Equipment.DailyPrice" class="form-label">
+            Ціна за день (грн)
+        </label>
         <input asp-for="Equipment.DailyPrice" class="form-control" />
         <span asp-validation-for="Equipment.DailyPrice" class="text-danger"></span>
     </div>
 
     <div class="mb-3">
         <label asp-for="Equipment.Condition" class="form-label">Стан</label>
-        <input asp-for="Equipment.Condition" class="form-control" />
+        <select asp-for="Equipment.Condition" class="form-select">
+            <option value="Справний">Справний</option>
+            <option value="Ремонт">Ремонт</option>
+        </select>
         <span asp-validation-for="Equipment.Condition" class="text-danger"></span>
     </div>
 

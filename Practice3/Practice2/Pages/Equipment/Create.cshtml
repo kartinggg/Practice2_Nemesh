@@ -1,4 +1,5 @@
-﻿@page
+﻿
+@page
 @model RentalPoint.Pages.Equipment.CreateModel
 
 @{
@@ -17,8 +18,13 @@
     </div>
 
     <div class="mb-3">
-        <label asp-for="Equipment.TypeName" class="form-label"></label>
-        <input asp-for="Equipment.TypeName" class="form-control" />
+        <label asp-for="Equipment.EquipmentTypeId" class="form-label"></label>
+        <select asp-for="Equipment.EquipmentTypeId"
+                asp-items="Model.EquipmentTypeOptions"
+                class="form-select">
+            <option value="">Оберіть тип спорядження</option>
+        </select>
+        <span asp-validation-for="Equipment.EquipmentTypeId" class="text-danger"></span>
     </div>
 
     <div class="mb-3">
@@ -35,8 +41,11 @@
 
     <div class="mb-3">
         <label asp-for="Equipment.Condition" class="form-label"></label>
-        <input asp-for="Equipment.Condition" class="form-control" />
-        <span asp-validation-for="Equipment.Condition" class="text-danger"></span>
+        <select asp-for="Equipment.Condition" class="form-select">
+            <option value="">Оберіть стан</option>
+            <option value="Справний">Справний</option>
+            <option value="Ремонт">Ремонт</option>
+        </select>
         <span asp-validation-for="Equipment.Condition" class="text-danger"></span>
     </div>
 

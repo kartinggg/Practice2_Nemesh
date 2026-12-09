@@ -2,10 +2,10 @@
 
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using RentalPoint.Data;
 using RentalPoint.Models;
-
 namespace RentalPoint.Pages.Equipment
 {
     public class EditModel : PageModel
@@ -19,6 +19,18 @@ namespace RentalPoint.Pages.Equipment
 
         [BindProperty]
         public RentalPoint.Models.Equipment Equipment { get; set; } = new();
+        public SelectList EquipmentTypeOptions { get; set; } = default!;
+
+        private async Task LoadEquipmentTypesAsync()
+        {
+            EquipmentTypeOptions = new SelectList(
+                await _context.EquipmentTypes
+                    .OrderBy(t => t.Name)
+                    .ToListAsync(),
+                "Id",
+                "Name",
+                Equipment.EquipmentTypeId);
+        }
 
         public async Task<IActionResult> OnGetAsync(int? id)
         {
@@ -32,13 +44,19 @@ namespace RentalPoint.Pages.Equipment
                 return NotFound();
 
             Equipment = equipment;
+
+            await LoadEquipmentTypesAsync();
+
             return Page();
         }
 
         public async Task<IActionResult> OnPostAsync()
         {
             if (!ModelState.IsValid)
+            {
+                await LoadEquipmentTypesAsync();
                 return Page();
+            }
 
             var equipmentToUpdate = await _context.Equipments
                 .FirstOrDefaultAsync(e => e.Id == Equipment.Id);
@@ -60,4 +78,3 @@ namespace RentalPoint.Pages.Equipment
         }
     }
 }
-
